@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCGG Predictor Pro 2026 — Magic Chess: Go Go Season 8</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter & Orbitron for Gaming Accent -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#090D16',
+                            card: '#111827',
+                            cardHover: '#1A2438',
+                            border: '#1F2A44',
+                            cyan: '#00F0FF',
+                            purple: '#9D4EDD',
+                            gold: '#FFB703',
+                            danger: '#FF4D6D',
+                            success: '#00F5D4'
+                        }
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 15px rgba(0, 240, 255, 0.25)',
+                        'neon-purple': '0 0 15px rgba(157, 78, 221, 0.25)',
+                        'neon-gold': '0 0 15px rgba(255, 183, 3, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090D16;
+            background-image: 
+                radial-gradient(circle at 15% 10%, rgba(157, 78, 221, 0.12) 0%, transparent 35%),
+                radial-gradient(circle at 85% 90%, rgba(0, 240, 255, 0.10) 0%, transparent 35%);
+            color: #F3F4F6;
+            overflow-x: hidden;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090D16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1F2A44;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00F0FF;
+        }
+        .tab-active {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(157, 78, 221, 0.2));
+            border-color: #00F0FF;
+            color: #00F0FF;
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+        }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(31, 42, 68, 0.9);
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Hide number input arrows */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyber-cyan selection:text-black">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-40 glass-card border-b border-cyber-border/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Brand Logo -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyber-cyan via-cyber-purple to-cyber-gold p-[2px] shadow-neon-cyan">
+                            <div class="w-full h-full bg-cyber-bg rounded-[10px] flex items-center justify-center">
+                                <i class="fa-solid fa-chess-knight text-cyber-cyan text-lg"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h1 class="font-display font-bold text-lg sm:text-xl tracking-wide bg-gradient-to-r from-white via-cyber-cyan to-cyber-purple bg-clip-text text-transparent">
+                                MCGG PREDICTOR PRO
+                            </h1>
+                            <div class="flex items-center gap-2 text-xs text-slate-400">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyber-gold/15 text-cyber-gold border border-cyber-gold/30 font-semibold">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-cyber-gold animate-pulse"></span>
+                                    Season 8 (2026)
+                                </span>
+                                <span class="hidden sm:inline">Magic Chess: Go Go Companion</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Current Round Quick Badge (Mobile) -->
+                    <div class="md:hidden px-3 py-1 rounded-lg bg-cyber-card border border-cyber-border text-xs font-semibold text-cyber-cyan">
+                        Ronde <span id="mobile-round-badge">1</span>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 no-scrollbar" aria-label="Tabs">
+                    <button onclick="switchTab('predictor')" id="tab-btn-predictor" class="tab-btn tab-active whitespace-nowrap px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-crosshairs"></i>
+                        <span>Predictor Lawan</span>
+                    </button>
+                    <button onclick="switchTab('meta')" id="tab-btn-meta" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl border border-cyber-border/50 text-slate-300 hover:bg-cyber-cardHover text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-fire-flame-curved text-cyber-gold"></i>
+                        <span>Meta S8 & Combo</span>
+                    </button>
+                    <button onclick="switchTab('economy')" id="tab-btn-economy" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl border border-cyber-border/50 text-slate-300 hover:bg-cyber-cardHover text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-coins text-emerald-400"></i>
+                        <span>Kalkulator Ekonomi</span>
+                    </button>
+                    <button onclick="switchTab('tierlist')" id="tab-btn-tierlist" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl border border-cyber-border/50 text-slate-300 hover:bg-cyber-cardHover text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-trophy text-cyber-purple"></i>
+                        <span>Tier List & Tips</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================= -->
+        <!-- TAB 1: PREDICTOR LAWAN & MATCHMAKING      -->
+        <!-- ========================================= -->
+        <section id="tab-predictor" class="tab-panel fade-in space-y-6">
+            <!-- Top Control Bar -->
+            <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-l-4 border-l-cyber-cyan">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-radar text-cyber-cyan"></i>
+                        Matchmaking Opponent Tracker
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        Catat lawan di setiap ronde untuk memprediksi siapa yang <span class="text-cyber-danger font-semibold">paling mungkin</span> Anda hadapi berikutnya (berdasarkan rotasi anti-duplikat MCGG).
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="px-4 py-2 rounded-xl bg-cyber-bg border border-cyber-border flex items-center gap-2">
+                        <span class="text-xs text-slate-400">Ronde Saat Ini</span>
+                        <span id="current-round-display" class="font-display font-bold text-lg text-cyber-cyan">1</span>
+                    </div>
+                    <button onclick="fillPresetPlayers()" class="px-3.5 py-2.5 rounded-xl bg-cyber-purple/20 hover:bg-cyber-purple/30 text-cyber-purple border border-cyber-purple/40 text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-shuffle"></i>
+                        <span>Acak / Preset Lawan</span>
+                    </button>
+                    <button onclick="resetMatch()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs sm:text-sm font-semibold transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Reset Match</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Predictor Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Column: Opponents Prediction List -->
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-sm sm:text-base text-slate-200 flex items-center gap-2">
+                            <i class="fa-solid fa-users-viewfinder text-cyber-gold"></i>
+                            Daftar 7 Pemain Lawan & Probabilitas Bertemu
+                        </h3>
+                        <span class="text-xs text-slate-400">Diurutkan dari peluang tertinggi</span>
+                    </div>
+
+                    <div id="opponents-list" class="grid grid-cols-1 gap-3">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
+                </div>
+
+                <!-- Right Column: Round Recorder & History -->
+                <div class="lg:col-span-4 space-y-4">
+                    <!-- Quick Save Round Card -->
+                    <div class="glass-card rounded-2xl p-5 space-y-4 border border-cyber-cyan/30 shadow-neon-cyan">
+                        <h3 class="font-bold text-base flex items-center gap-2 text-cyber-cyan">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Catat & Simpan Ronde
+                        </h3>
+                        <p class="text-xs text-slate-400">Pilih lawan yang baru saja Anda hadapi di ronde ini:</p>
+                        
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1.5">Lawan yang Dihadapi</label>
+                                <select id="select-last-opponent" class="w-full rounded-xl bg-cyber-bg border border-cyber-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyber-cyan">
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                            <button onclick="saveRound()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyber-cyan to-blue-500 hover:opacity-95 text-slate-950 font-bold text-sm shadow-neon-cyan transition flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-check-double"></i>
+                                <span>Simpan Ronde</span>
+                            </button>
+                        </div>
+
+                        <!-- Legend -->
+                        <div class="pt-3 border-t border-cyber-border/70 space-y-2 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span> Sangat Mungkin</span>
+                                <span class="text-slate-400">Waspada & Atur Posisi!</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Mungkin</span>
+                                <span class="text-slate-400">Peluang Sedang</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Aman / Baru Dilawan</span>
+                                <span class="text-slate-400">Kemungkinan Kecil</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Match History Card -->
+                    <div class="glass-card rounded-2xl p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-sm text-slate-200 flex items-center gap-2">
+                                <i class="fa-solid fa-clock-rotate-left text-cyber-purple"></i>
+                                Riwayat Pertemuan
+                            </h3>
+                            <span id="history-count" class="text-xs px-2 py-0.5 rounded-full bg-cyber-bg text-slate-400 border border-cyber-border">0 Ronde</span>
+                        </div>
+                        <div id="match-history" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                            <p class="text-xs text-slate-500 italic text-center py-4">Belum ada ronde yang dicatat.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- TAB 2: META SEASON 8 & COMBO SIMULATOR    -->
+        <!-- ========================================= -->
+        <section id="tab-meta" class="tab-panel hidden fade-in space-y-6">
+            <!-- Header & Filters -->
+            <div class="glass-card rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-4 border-l-cyber-gold">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-fire-flame-curved text-cyber-gold"></i>
+                        Rekomendasi Combo & Meta Season 8 (2026)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        Klik salah satu combo untuk membuka panduan lengkap: Hero Inti, Item Wajib, Tips Positioning, dan Commander terbaik.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2" id="meta-filters">
+                    <button onclick="filterCombos('Semua')" data-filter="Semua" class="meta-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyber-gold text-slate-950 transition cursor-pointer">Semua</button>
+                    <button onclick="filterCombos('Early Reroll')" data-filter="Early Reroll" class="meta-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyber-bg text-slate-300 border border-cyber-border hover:border-cyber-gold/60 transition cursor-pointer">Early Reroll</button>
+                    <button onclick="filterCombos('Mid Game')" data-filter="Mid Game" class="meta-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyber-bg text-slate-300 border border-cyber-border hover:border-cyber-gold/60 transition cursor-pointer">Mid Game</button>
+                    <button onclick="filterCombos('Late Game')" data-filter="Late Game" class="meta-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyber-bg text-slate-300 border border-cyber-border hover:border-cyber-gold/60 transition cursor-pointer">Late Game</button>
+                </div>
+            </div>
+
+            <!-- Combos Grid -->
+            <div id="combos-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- TAB 3: KALKULATOR EKONOMI & ROLL          -->
+        <!-- ========================================= -->
+        <section id="tab-economy" class="tab-panel hidden fade-in space-y-6">
+            <div class="glass-card rounded-2xl p-5 border-l-4 border-l-emerald-400">
+                <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-coins text-emerald-400"></i>
+                    Kalkulator Ekonomi, Interest & Strategi Roll
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                    Hitung bonus Interest (+1 Gold per 10 Gold, maks +4 di 40 Gold), estimasi pendapatan, dan rekomendasi strategi terbaik untuk kondisi Anda saat ini.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Inputs Card -->
+                <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-5">
+                    <h3 class="font-bold text-base text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-cyber-cyan"></i>
+                        Parameter Permainan Anda
+                    </h3>
+
+                    <div class="space-y-4">
+                        <!-- Gold -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label class="text-slate-300 font-medium">Gold Saat Ini</label>
+                                <span class="text-cyber-gold font-bold"><span id="val-gold">30</span> Gold</span>
+                            </div>
+                            <input type="range" id="input-gold" min="0" max="100" value="30" oninput="calculateEconomy()" class="w-full accent-cyber-gold cursor-pointer">
+                            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                                <span>0</span><span>20</span><span>40 (Max Int)</span><span>60</span><span>100</span>
+                            </div>
+                        </div>
+
+                        <!-- HP -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label class="text-slate-300 font-medium">HP Commander Saat Ini</label>
+                                <span class="text-rose-400 font-bold"><span id="val-hp">75</span> HP</span>
+                            </div>
+                            <input type="range" id="input-hp" min="1" max="100" value="75" oninput="calculateEconomy()" class="w-full accent-rose-500 cursor-pointer">
+                        </div>
+
+                        <!-- Level -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label class="text-slate-300 font-medium">Level Commander</label>
+                                <span class="text-cyber-cyan font-bold">Level <span id="val-level">6</span></span>
+                            </div>
+                            <div class="grid grid-cols-9 gap-1">
+                                <button onclick="setLevel(1)" class="lvl-btn py-2 rounded-lg text-xs font-bold border border-cyber-border bg-cyber-bg hover:border-cyber-cyan transition cursor-pointer" data-lvl="1">1</button>
+                                <button onclick="setLevel(2)" class="lvl-btn py-2 rounded-lg text-xs font-bold border border-cyber-border bg-cyber-bg hover:border-cyber-cyan transition cursor-pointer" data-lvl="2">2</button>
+                                <button onclick="setLevel(3)" class="lvl-btn py-2 rounded-lg text-xs font-bold border border-cyber-border bg-cyber-bg hover:border-cyber-cyan transition cursor-pointer" data-lvl="3">3</button>
+                                <button onclick="setLevel(4)" class="lvl-btn py-2 rounded-lg text-xs font-bold border border-cyber-border bg-cyber-bg hover:border-cyber-cyan transition cursor-pointer" data-lvl="4">4</button>
+                                <button onclick="setLevel(5)" class="lvl-btn py-2 rounded-lg text-xs font-bold border border-cyber-border bg-cyber-bg hover:border-cyber-cyan transition cursor-pointer" data-lvl="5">5</button>
+                                <button onclick="setLevel(6)" class="lvl-btn py-2 rounded-lg text-xs font-bold border border-cyber-cyan bg-cyber-cyan/20 text-cyber-cyan transition cursor-pointer" data-lvl="6">6</button>
+                                <button onclick="setLevel(7)" class="lvl-btn py-2 rounded-lg text-xs font-bold border border-cyber-border bg-cyber-bg hover:border-cyber-cyan transition cursor-pointer" data-lvl="7">7</button>
+                                <button onclick="setLevel(8)" class="lvl-btn py-2 rounded-lg text-xs font-bold border border-cyber-border bg-cyber-bg hover:border-cyber-cyan transition cursor-pointer" data-lvl="8">8</button>
+                                <button onclick="setLevel(9)" class="lvl-btn py-2 rounded-lg text-xs font-bold border border-cyber-border bg-cyber-bg hover:border-cyber-cyan transition cursor-pointer" data-lvl="9">9</button>
+                            </div>
+                        </div>
+
+                        <!-- Round -->
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Fase / Ronde Saat Ini</label>
+                            <select id="input-round-stage" onchange="calculateEconomy()" class="w-full rounded-xl bg-cyber-bg border border-cyber-border px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyber-cyan">
+                                <option value="early">Early Game (Ronde 1 - 6)</option>
+                                <option value="mid" selected>Mid Game (Ronde 7 - 14)</option>
+                                <option value="late">Late Game (Ronde 15+)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results & Shop Odds Card -->
+                <div class="lg:col-span-7 space-y-4">
+                    <!-- Income Summary Metrics -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="glass-card rounded-2xl p-4 text-center">
+                            <p class="text-[11px] text-slate-400 uppercase tracking-wider">Base Income</p>
+                            <p class="text-2xl font-display font-bold text-white mt-1">+5</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 text-center border border-cyber-gold/40">
+                            <p class="text-[11px] text-cyber-gold uppercase tracking-wider">Bonus Interest</p>
+                            <p id="res-interest" class="text-2xl font-display font-bold text-cyber-gold mt-1">+3</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 text-center border border-emerald-500/40">
+                            <p class="text-[11px] text-emerald-400 uppercase tracking-wider">Est. Total / Ronde</p>
+                            <p id="res-total-income" class="text-2xl font-display font-bold text-emerald-400 mt-1">+8</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 text-center">
+                            <p class="text-[11px] text-slate-400 uppercase tracking-wider">Sisa Aman Roll</p>
+                            <p id="res-safe-roll" class="text-2xl font-display font-bold text-cyber-cyan mt-1">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Strategy Recommendation Box -->
+                    <div id="strategy-box" class="glass-card rounded-2xl p-5 border-l-4 border-l-cyber-purple space-y-2">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-cyber-purple">Rekomendasi Strategi</span>
+                            <span id="strategy-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-cyber-purple/20 text-cyber-purple border border-cyber-purple/40">
+                                Slow Roll / Tabung
+                            </span>
+                        </div>
+                        <p id="strategy-desc" class="text-sm text-slate-200 leading-relaxed">
+                            Simpan gold minimal di angka 40 untuk mendapatkan bonus interest maksimal (+4 gold).
+                        </p>
+                    </div>
+
+                    <!-- Shop Odds Table -->
+                    <div class="glass-card rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                                <i class="fa-solid fa-percent text-cyber-cyan"></i>
+                                Peluang Muncul Hero di Shop (Level <span id="odds-level-label">6</span>)
+                            </h3>
+                            <span class="text-xs text-slate-400">MCGG Patch S8</span>
+                        </div>
+                        <div id="shop-odds-bars" class="space-y-3">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- TAB 4: TIER LIST COMMANDER & TIPS 2026    -->
+        <!-- ========================================= -->
+        <section id="tab-tierlist" class="tab-panel hidden fade-in space-y-6">
+            <!-- Header & Search -->
+            <div class="glass-card rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-4 border-l-cyber-purple">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-cyber-purple"></i>
+                        Tier List Commander Season 8 (2026)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        Pilih Commander terbaik sesuai gaya main Anda untuk mempercepat push rank menuju Mythic.
+                    </p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="commander-search" oninput="renderCommanders()" placeholder="Cari commander..." class="pl-8 pr-3 py-2 rounded-xl bg-cyber-bg border border-cyber-border text-xs sm:text-sm text-white focus:outline-none focus:border-cyber-purple w-full sm:w-48">
+                    </div>
+                    <select id="commander-role-filter" onchange="renderCommanders()" class="px-3 py-2 rounded-xl bg-cyber-bg border border-cyber-border text-xs sm:text-sm text-white focus:outline-none focus:border-cyber-purple">
+                        <option value="Semua">Semua Peran</option>
+                        <option value="Ekonomi">Ekonomi</option>
+                        <option value="Reroll">Reroll</option>
+                        <option value="Defense/Tank">Defense/Tank</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Commanders Grid -->
+            <div id="commanders-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Tips Push Rank Mythic Season 8 -->
+            <div class="glass-card rounded-2xl p-6 space-y-4 border border-cyber-gold/30">
+                <h3 class="font-display font-bold text-base sm:text-lg text-cyber-gold flex items-center gap-2">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    Tips Push Rank Mythic Season 8 (2026)
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-cyber-bg border border-cyber-border flex gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-cyber-cyan/15 text-cyber-cyan flex items-center justify-center shrink-0 font-bold">1</div>
+                        <div>
+                            <h4 class="font-bold text-sm text-white">Cek Hero Acak Dragonslayer di Awal Match</h4>
+                            <p class="text-xs text-slate-400 mt-1">Jika shop awal memberikan sinergi Dragonslayer atau SPECTRE yang bagus, segera kunci arah komposisi agar transisi mid-game mulus.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-cyber-bg border border-cyber-border flex gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-cyber-purple/15 text-cyber-purple flex items-center justify-center shrink-0 font-bold">2</div>
+                        <div>
+                            <h4 class="font-bold text-sm text-white">Hindari Rebutan Magic Crystal</h4>
+                            <p class="text-xs text-slate-400 mt-1">Pantau papan lawan menggunakan tab Predictor. Jika 3+ pemain berebut sinergi yang sama, segera pivot ke opsi aman seperti Dauntless + Stargazer.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-cyber-bg border border-cyber-border flex gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-cyber-gold/15 text-cyber-gold flex items-center justify-center shrink-0 font-bold">3</div>
+                        <div>
+                            <h4 class="font-bold text-sm text-white">Kejar Bintang 3 Carry Sebelum Mid Game</h4>
+                            <p class="text-xs text-slate-400 mt-1">Untuk combo reroll seperti Irithel, manfaatkan Level 5–6 dan slow roll di atas 40 gold agar carry utama mencapai ★3 sebelum lawan naik level 8.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-cyber-bg border border-cyber-border flex gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 font-bold">4</div>
+                        <div>
+                            <h4 class="font-bold text-sm text-white">Jaga Interest & Disiplin Ekonomi</h4>
+                            <p class="text-xs text-slate-400 mt-1">Jangan panik roll di early game. Bonus +4 gold per ronde dari 40 gold adalah kunci utama untuk melakukan rush level 9 di late game.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Combo Detail Modal -->
+    <div id="combo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-cyber-gold/50 shadow-2xl p-5 sm:p-6 space-y-5 fade-in relative">
+            <button onclick="closeComboModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-cyber-bg border border-cyber-border text-slate-300 hover:text-white hover:border-rose-400 flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="combo-modal-content">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-cyber-border/60 py-5 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>© 2026 <span class="text-slate-300 font-semibold">MCGG Predictor Pro</span> — Companion Web untuk Magic Chess: Go Go Season 8.</p>
+            <p>100% Client-Side • Data tersimpan otomatis di browser Anda</p>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================================
+        // 1. STATE & DATA DEFINITIONS
+        // ============================================================
+        let currentRound = 1;
+        let matchHistory = []; // Array of { round, opponentId, opponentName }
+        let selectedLevel = 6;
+
+        const defaultNames = [
+            "Raka_Pro", "Kyzen_MC", "Valkyrie99", "Zoro_S8", "NanaCute", "DragonKing", "AldousTop"
+        ];
+        const presetSynergies = [
+            "Dragonslayer + SPECTRE", "FAIRY TAIL", "Reroll Irithel", "Terizla Defender", "Stargazer", "Inferno", "Necrokeep"
+        ];
+
+        let opponents = defaultNames.map((name, idx) => ({
+            id: idx + 1,
+            name: name,
+            hp: 100,
+            synergy: "",
+            lastMetRound: null, // null means never met yet
+            metCount: 0
+        }));
+
+        // Meta Season 8 Combos Data
+        const metaCombos = [
+            {
+                id: "dragonslayer-spectre",
+                name: "Dragonslayer + SPECTRE",
+                style: "Late Game",
+                tier: "S+",
+                synergies: ["6 Dragonslayer", "6 SPECTRE"],
+                coreHeroes: ["Ling", "Kimmy", "Valentina", "Alpha"],
+                items: ["Golden Staff", "Demon Hunter Sword", "Winter Truncheon", "Glowing Wand"],
+                positioning: "Tempatkan Ling di sudut belakang untuk lompat ke carry lawan, Kimmy & Valentina di baris terakhir dengan proteksi Alpha di frontline.",
+                commander: "Lancelot / Kalea",
+                color: "from-cyan-500 to-purple-600"
+            },
+            {
+                id: "fairy-tail-wm",
+                name: "FAIRY TAIL + Weapons Master",
+                style: "Mid Game",
+                tier: "S+",
+                synergies: ["6 FAIRY TAIL", "4 Weapons Master"],
+                coreHeroes: ["Erza", "Gray", "Lucy", "Natsu"],
+                items: ["Haas's Claws", "War Axe", "Immortality", "Sea Halberd"],
+                positioning: "Erza & Natsu di baris depan agak ke samping agar tidak langsung terkena burst area. Lucy berada di belakang untuk summon & sustain.",
+                commander: "Vale / Ruby",
+                color: "from-amber-500 to-rose-500"
+            },
+            {
+                id: "reroll-irithel",
+                name: "Reroll Irithel",
+                style: "Early Reroll",
+                tier: "S",
+                synergies: ["Frostrider", "Defender / Dauntless"],
+                coreHeroes: ["Irithel", "Tigreal", "Atlas", "Franco"],
+                items: ["Berserker's Fury", "Scarlet Phantom", "Malefic Roar", "Wind of Nature"],
+                positioning: "Tumpuk Defender membentuk tembok di depan Irithel. Slow roll di level 5–6 hingga Irithel mencapai bintang 3.",
+                commander: "Lancelot / Kagura",
+                color: "from-sky-400 to-blue-600"
+            },
+            {
+                id: "terizla-legend",
+                name: "Hero Legend Terizla",
+                style: "Mid Game",
+                tier: "S",
+                synergies: ["Dawnbringer", "6 Defender"],
+                coreHeroes: ["Terizla", "Thamuz", "Gatotkaca", "Belerick"],
+                items: ["Bloodlust Axe", "Oracle", "Dominance Ice", "Blade Armor"],
+                positioning: "Taruh Terizla tepat di tengah baris depan agar skill area mengenai sebanyak mungkin unit lawan.",
+                commander: "Kagura / Ruby",
+                color: "from-emerald-400 to-teal-600"
+            },
+            {
+                id: "dauntless-stargazer",
+                name: "Dauntless + Stargazer",
+                style: "Mid Game",
+                tier: "A",
+                synergies: ["4 Dauntless", "4 Stargazer"],
+                coreHeroes: ["Lunox", "Kagura", "Esmeralda", "Uranus"],
+                items: ["Enchanted Talisman", "Holy Crystal", "Lightning Truncheon", "Concentrated Energy"],
+                positioning: "Opsi sangat aman untuk push rank saat sinergi lain direbut. Jaga jarak Lunox dan Kagura di kedua sudut belakang.",
+                commander: "Vale / Kalea",
+                color: "from-violet-500 to-indigo-600"
+            },
+            {
+                id: "inferno-swordsman",
+                name: "Inferno + Swordsman",
+                style: "Early Reroll",
+                tier: "A",
+                synergies: ["4 Inferno", "4 Swordsman"],
+                coreHeroes: ["Karina", "Lancelot", "Saber", "Benedetta"],
+                items: ["Blade of Despair", "Endless Battle", "Rose Gold Meteor", "Hunter Strike"],
+                positioning: "Gaya main agresif burst! Posisikan Swordsman menyebar di baris belakang atau samping untuk mengincar Marksman/Mage lawan.",
+                commander: "Lancelot",
+                color: "from-orange-500 to-red-600"
+            },
+            {
+                id: "necrokeep-defender",
+                name: "Necrokeep + Defender",
+                style: "Late Game",
+                tier: "A",
+                synergies: ["4 Necrokeep", "4 Defender"],
+                coreHeroes: ["Vexana", "Leomord", "Faramis", "Khufra"],
+                items: ["Dominance Ice", "Ice Queen Wand", "Guardian Helmet", "Immortality"],
+                positioning: "Sustain super tebal dengan efek revive. Taruh Faramis di baris kedua agar ulti-nya selalu aktif melindungi frontline.",
+                commander: "Kagura / Ruby",
+                color: "from-teal-500 to-slate-600"
+            }
+        ];
+
+        // Commanders Tier List Data
+        const commandersData = [
+            { name: "Lancelot", tier: "S+", role: "Ekonomi", desc: "Ekonomi paling OP di Season 8! Sangat mudah mencapai 40+ gold dan rush level 8/9 lebih cepat dari lawan.", skill: "Golden Vault" },
+            { name: "Kalea", tier: "S+", role: "Ekonomi", desc: "Spesialis Rush Level 9 untuk mengunci sinergi late-game seperti 6 Dragonslayer + 6 SPECTRE.", skill: "Tide Surge" },
+            { name: "Vale", tier: "S", role: "Reroll", desc: "Skill Updraft memberikan hero gratis yang membantu mempercepat transisi dan bintang 3 carry utama.", skill: "Updraft" },
+            { name: "Kagura", tier: "S", role: "Defense/Tank", desc: "Memberikan shield frontline tebal, sangat sinergi dengan komposisi sustain seperti Terizla Defender & Necrokeep.", skill: "Yin Yang Shield" },
+            { name: "Ruby", tier: "A", role: "Defense/Tank", desc: "Commander serbaguna yang kuat di early hingga mid game dengan efek crowd control dan sustain.", skill: "Let's Dance!" }
+        ];
+
+        // Shop Odds by Level (1-gold, 2-gold, 3-gold, 4-gold, 5-gold)
+        const shopOddsByLevel = {
+            1: [100, 0, 0, 0, 0],
+            2: [100, 0, 0, 0, 0],
+            3: [70, 30, 0, 0, 0],
+            4: [55, 35, 10, 0, 0],
+            5: [40, 35, 22, 3, 0],
+            6: [28, 32, 30, 10, 0],
+            7: [20, 26, 32, 20, 2],
+            8: [14, 20, 28, 28, 10],
+            9: [10, 15, 22, 33, 20]
+        };
+
+        // ============================================================
+        // 2. UI HELPERS (Toast, Tabs)
+        // ============================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'border-cyber-cyan/60 text-cyber-cyan',
+                success: 'border-emerald-400/60 text-emerald-400',
+                danger: 'border-rose-500/60 text-rose-400'
+            };
+            toast.className = `pointer-events-auto glass-card rounded-xl px-4 py-3 text-xs font-semibold border ${colors[type] || colors.info} shadow-lg fade-in flex items-center gap-2`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('border-cyber-border/50', 'text-slate-300');
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('border-cyber-border/50', 'text-slate-300');
+        }
+
+        // ============================================================
+        // 3. TAB 1: PREDICTOR LOGIC
+        // ============================================================
+        function computeProbabilities() {
+            const activeOpponents = opponents.filter(o => o.hp > 0);
+            // Calculate raw weight based on rounds since last met
+            let weights = activeOpponents.map(o => {
+                let roundsAgo = o.lastMetRound === null ? (currentRound + 3) : (currentRound - o.lastMetRound);
+                let weight = 1;
+                if (o.lastMetRound === null) weight = 4.2;
+                else if (roundsAgo <= 1) weight = 0.25; // Just fought
+                else if (roundsAgo === 2) weight = 0.7;
+                else if (roundsAgo === 3) weight = 1.6;
+                else if (roundsAgo === 4) weight = 2.8;
+                else weight = 4.0;
+                return { id: o.id, weight };
+            });
+
+            const totalWeight = weights.reduce((acc, w) => acc + w.weight, 0) || 1;
+            const probMap = {};
+            weights.forEach(w => {
+                probMap[w.id] = Math.round((w.weight / totalWeight) * 100);
+            });
+            return probMap;
+        }
+
+        function renderOpponents() {
+            const listEl = document.getElementById('opponents-list');
+            const selectEl = document.getElementById('select-last-opponent');
+            const probMap = computeProbabilities();
+
+            // Sort: alive first, then by highest probability
+            const sorted = [...opponents].sort((a, b) => {
+                if (a.hp <= 0 && b.hp > 0) return 1;
+                if (b.hp <= 0 && a.hp > 0) return -1;
+                return (probMap[b.id] || 0) - (probMap[a.id] || 0);
+            });
+
+            listEl.innerHTML = sorted.map(o => {
+                const isEliminated = o.hp <= 0;
+                const prob = isEliminated ? 0 : (probMap[o.id] || 0);
+                const roundsAgo = o.lastMetRound === null ? 'Belum Pernah' : `${currentRound - o.lastMetRound} ronde lalu`;
+
+                let badgeClass = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+                let statusText = 'Aman / Baru Dilawan';
+                let barColor = 'bg-emerald-400';
+
+                if (isEliminated) {
+                    badgeClass = 'bg-slate-700/40 text-slate-400 border-slate-600';
+                    statusText = 'Tereliminasi';
+                    barColor = 'bg-slate-600';
+                } else if (prob >= 22) {
+                    badgeClass = 'bg-rose-500/20 text-rose-400 border-rose-500/40';
+                    statusText = 'Sangat Mungkin';
+                    barColor = 'bg-rose-500';
+                } else if (prob >= 12) {
+                    badgeClass = 'bg-amber-400/20 text-amber-300 border-amber-400/40';
+                    statusText = 'Mungkin';
+                    barColor = 'bg-amber-400';
+                }
+
+                return `
+                    <div class="glass-card rounded-2xl p-4 border border-cyber-border hover:border-cyber-cyan/40 transition ${isEliminated ? 'opacity-50' : ''}">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <!-- Left: Name & Synergy -->
+                            <div class="flex-1 space-y-2">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <input type="text" value="${o.name}" onchange="updateOpponent(${o.id}, 'name', this.value)"
+                                        class="bg-transparent border-b border-transparent hover:border-cyber-border focus:border-cyber-cyan focus:outline-none font-bold text-sm sm:text-base text-white w-36 sm:w-44"
+                                        placeholder="Nama Lawan">
+                                    <span class="text-[11px] px-2.5 py-0.5 rounded-full border font-semibold ${badgeClass}">
+                                        ${statusText} ${!isEliminated ? `• ${prob}%` : ''}
+                                    </span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 text-xs">
+                                    <input type="text" value="${o.synergy}" onchange="updateOpponent(${o.id}, 'synergy', this.value)"
+                                        placeholder="Catatan sinergi (cth: Dragonslayer)"
+                                        class="bg-cyber-bg border border-cyber-border rounded-lg px-2.5 py-1 text-xs text-slate-300 focus:outline-none focus:border-cyber-cyan w-48 sm:w-56">
+                                    <span class="text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${roundsAgo}</span>
+                                </div>
+                            </div>
+
+                            <!-- Right: HP Control & Prob Bar -->
+                            <div class="flex items-center gap-4">
+                                <div class="w-24 sm:w-28">
+                                    <div class="flex justify-between text-[11px] mb-1">
+                                        <span class="text-slate-400">HP</span>
+                                        <span class="${o.hp <= 30 ? 'text-rose-400' : 'text-white'} font-bold">${o.hp}</span>
+                                    </div>
+                                    <input type="number" min="0" max="100" value="${o.hp}" onchange="updateOpponent(${o.id}, 'hp', this.value)"
+                                        class="w-full bg-cyber-bg border border-cyber-border rounded-lg px-2 py-1 text-xs text-center font-bold text-white focus:outline-none focus:border-cyber-cyan">
+                                </div>
+                            </div>
+                        </div>
+                        ${!isEliminated ? `
+                        <div class="mt-3 w-full h-1.5 bg-cyber-bg rounded-full overflow-hidden">
+                            <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${Math.min(prob * 2.2, 100)}%"></div>
+                        </div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            // Update Select Dropdown
+            selectEl.innerHTML = opponents
+                .filter(o => o.hp > 0)
+                .map(o => `<option value="${o.id}">${o.name} (HP: ${o.hp})</option>`)
+                .join('');
+
+            document.getElementById('current-round-display').textContent = currentRound;
+            document.getElementById('mobile-round-badge').textContent = currentRound;
+        }
+
+        function updateOpponent(id, field, value) {
+            const opp = opponents.find(o => o.id === id);
+            if (!opp) return;
+            if (field === 'hp') {
+                opp.hp = Math.max(0, Math.min(100, parseInt(value) || 0));
+            } else {
+                opp[field] = value;
+            }
+            renderOpponents();
+        }
+
+        function saveRound() {
+            const selectEl = document.getElementById('select-last-opponent');
+            const oppId = parseInt(selectEl.value);
+            const opp = opponents.find(o => o.id === oppId);
+            if (!opp) {
+                showToast('Tidak ada lawan aktif untuk dicatat.', 'danger');
+                return;
+            }
+
+            opp.lastMetRound = currentRound;
+            opp.metCount += 1;
+            matchHistory.unshift({
+                round: currentRound,
+                opponentName: opp.name,
+                synergy: opp.synergy || '-'
+            });
+            currentRound += 1;
+
+            renderOpponents();
+            renderHistory();
+            showToast(`Ronde ${currentRound - 1} vs ${opp.name} disimpan!`, 'success');
+        }
+
+        function renderHistory() {
+            const histEl = document.getElementById('match-history');
+            document.getElementById('history-count').textContent = `${matchHistory.length} Ronde`;
+
+            if (matchHistory.length === 0) {
+                histEl.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-4">Belum ada ronde yang dicatat.</p>`;
+                return;
+            }
+
+            histEl.innerHTML = matchHistory.map(h => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-xs">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2 py-0.5 rounded-md bg-cyber-cyan/15 text-cyber-cyan font-bold">R${h.round}</span>
+                        <span class="font-semibold text-white">${h.opponentName}</span>
+                    </div>
+                    <span class="text-slate-400 truncate max-w-[100px]">${h.synergy}</span>
+                </div>
+            `).join('');
+        }
+
+        function fillPresetPlayers() {
+            const shuffled = [...defaultNames].sort(() => Math.random() - 0.5);
+            opponents.forEach((o, i) => {
+                o.name = shuffled[i];
+                o.synergy = presetSynergies[Math.floor(Math.random() * presetSynergies.length)];
+                o.hp = 100;
+            });
+            renderOpponents();
+            showToast('Nama & sinergi preset lawan diacak!', 'info');
+        }
+
+        function resetMatch() {
+            currentRound = 1;
+            matchHistory = [];
+            opponents.forEach((o, i) => {
+                o.name = defaultNames[i];
+                o.hp = 100;
+                o.synergy = "";
+                o.lastMetRound = null;
+                o.metCount = 0;
+            });
+            renderOpponents();
+            renderHistory();
+            showToast('Match berhasil di-reset ke Ronde 1.', 'info');
+        }
+
+        // ============================================================
+        // 4. TAB 2: META COMBOS LOGIC
+        // ============================================================
+        function renderCombos(filter = 'Semua') {
+            const grid = document.getElementById('combos-grid');
+            const filtered = filter === 'Semua' ? metaCombos : metaCombos.filter(c => c.style === filter);
+
+            grid.innerHTML = filtered.map(c => `
+                <div onclick="openComboModal('${c.id}')" class="glass-card rounded-2xl p-5 border border-cyber-border hover:border-cyber-gold/60 transition-all cursor-pointer group flex flex-col justify-between gap-4">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gradient-to-r ${c.color} text-white shadow">
+                                Tier ${c.tier}
+                            </span>
+                            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-cyber-bg border border-cyber-border text-slate-300 font-medium">
+                                ${c.style}
+                            </span>
+                        </div>
+                        <h3 class="font-bold text-base sm:text-lg text-white group-hover:text-cyber-gold transition">
+                            ${c.name}
+                        </h3>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${c.synergies.map(s => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-cyber-purple/15 text-cyber-purple border border-cyber-purple/30">${s}</span>`).join('')}
+                        </div>
+                        <div class="text-xs text-slate-400">
+                            <span class="text-slate-300 font-semibold">Carry:</span> ${c.coreHeroes.join(', ')}
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-cyber-border/60 flex items-center justify-between text-xs font-semibold text-cyber-cyan">
+                        <span>Lihat Detail Build & Posisi</span>
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterCombos(style) {
+            document.querySelectorAll('.meta-filter-btn').forEach(btn => {
+                if (btn.dataset.filter === style) {
+                    btn.className = 'meta-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyber-gold text-slate-950 transition cursor-pointer';
+                } else {
+                    btn.className = 'meta-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyber-bg text-slate-300 border border-cyber-border hover:border-cyber-gold/60 transition cursor-pointer';
+                }
+            });
+            renderCombos(style);
+        }
+
+        function openComboModal(id) {
+            const c = metaCombos.find(x => x.id === id);
+            if (!c) return;
+            const content = document.getElementById('combo-modal-content');
+            content.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-1 rounded-lg text-xs font-bold bg-gradient-to-r ${c.color} text-white">Tier ${c.tier}</span>
+                        <span class="px-3 py-1 rounded-lg text-xs bg-cyber-bg border border-cyber-border text-slate-300">${c.style}</span>
+                    </div>
+                    <h3 class="font-display font-bold text-xl sm:text-2xl text-white">${c.name}</h3>
+                    <div class="flex flex-wrap gap-2">
+                        ${c.synergies.map(s => `<span class="text-xs px-3 py-1 rounded-lg bg-cyber-purple/20 text-cyber-purple border border-cyber-purple/40 font-semibold">${s}</span>`).join('')}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                        <div class="p-4 rounded-xl bg-cyber-bg border border-cyber-border space-y-2">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-cyber-cyan flex items-center gap-1.5">
+                                <i class="fa-solid fa-star"></i> Hero Inti / Carry
+                            </h4>
+                            <p class="text-sm text-white font-medium">${c.coreHeroes.join(' • ')}</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-cyber-bg border border-cyber-border space-y-2">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-cyber-gold flex items-center gap-1.5">
+                                <i class="fa-solid fa-crown"></i> Rekomendasi Commander
+                            </h4>
+                            <p class="text-sm text-white font-medium">${c.commander}</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-cyber-bg border border-cyber-border space-y-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-halved"></i> Item Wajib
+                        </h4>
+                        <div class="flex flex-wrap gap-2">
+                            ${c.items.map(it => `<span class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">${it}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-cyber-bg border border-cyber-border space-y-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-chess-board"></i> Tips Positioning
+                        </h4>
+                        <p class="text-sm text-slate-300 leading-relaxed">${c.positioning}</p>
+                    </div>
+                </div>
+            `;
+            const modal = document.getElementById('combo-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeComboModal() {
+            const modal = document.getElementById('combo-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ============================================================
+        // 5. TAB 3: ECONOMY & SHOP ODDS CALCULATOR
+        // ============================================================
+        function setLevel(lvl) {
+            selectedLevel = lvl;
+            document.getElementById('val-level').textContent = lvl;
+            document.querySelectorAll('.lvl-btn').forEach(btn => {
+                if (parseInt(btn.dataset.lvl) === lvl) {
+                    btn.className = 'lvl-btn py-2 rounded-lg text-xs font-bold border border-cyber-cyan bg-cyber-cyan/20 text-cyber-cyan transition cursor-pointer';
+                } else {
+                    btn.className = 'lvl-btn py-2 rounded-lg text-xs font-bold border border-cyber-border bg-cyber-bg hover:border-cyber-cyan transition cursor-pointer';
+                }
+            });
+            calculateEconomy();
+        }
+
+        function calculateEconomy() {
+            const gold = parseInt(document.getElementById('input-gold').value) || 0;
+            const hp = parseInt(document.getElementById('input-hp').value) || 1;
+            const stage = document.getElementById('input-round-stage').value;
+
+            document.getElementById('val-gold').textContent = gold;
+            document.getElementById('val-hp').textContent = hp;
+            document.getElementById('odds-level-label').textContent = selectedLevel;
+
+            const baseIncome = 5;
+            const interest = Math.min(4, Math.floor(gold / 10));
+            const totalIncome = baseIncome + interest;
+            const safeRoll = Math.max(0, gold - 40);
+
+            document.getElementById('res-interest').textContent = `+${interest}`;
+            document.getElementById('res-total-income').textContent = `+${totalIncome}`;
+            document.getElementById('res-safe-roll').textContent = safeRoll;
+
+            // Strategy advice
+            const badge = document.getElementById('strategy-badge');
+            const desc = document.getElementById('strategy-desc');
+
+            if (hp <= 25) {
+                badge.textContent = "All-In Sekarang!";
+                badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40";
+                desc.textContent = "HP Anda kritis! Jangan tahan gold lagi. Habiskan gold untuk roll hero bintang 2/3 atau naik level demi bertahan hidup di ronde ini.";
+            } else if (gold >= 40 && selectedLevel >= 8 && stage === 'late') {
+                badge.textContent = "Rush Level 9 / Roll 5-Gold";
+                badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-cyber-gold/20 text-cyber-gold border border-cyber-gold/40";
+                desc.textContent = `Ekonomi Anda maksimal (+4 Interest). Gunakan sisa ${safeRoll} gold di atas 40 untuk mencari hero 4-gold dan 5-gold atau segera Rush Level 9.`;
+            } else if (gold >= 40) {
+                badge.textContent = "Slow Roll Aman";
+                badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+                desc.textContent = `Anda sudah mencapai interest maksimal (+4). Anda bisa melakukan Slow Roll menggunakan ${safeRoll} gold berlebih tanpa turun di bawah 40 gold.`;
+            } else {
+                badge.textContent = "Tabung / Eco Mode";
+                badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-cyber-purple/20 text-cyber-purple border border-cyber-purple/40";
+                desc.textContent = `Fokus tabung gold hingga menyentuh angka 40 untuk mendapatkan bonus interest maksimal (+4 gold/ronde). Butuh ${40 - gold} gold lagi.`;
+            }
+
+            // Render Shop Odds Bars
+            const odds = shopOddsByLevel[selectedLevel] || [28, 32, 30, 10, 0];
+            const tiers = [
+                { label: "1-Gold (Common)", color: "bg-slate-400" },
+                { label: "2-Gold (Uncommon)", color: "bg-emerald-400" },
+                { label: "3-Gold (Rare)", color: "bg-sky-400" },
+                { label: "4-Gold (Epic)", color: "bg-purple-500" },
+                { label: "5-Gold (Legendary)", color: "bg-cyber-gold" }
+            ];
+            document.getElementById('shop-odds-bars').innerHTML = tiers.map((t, i) => `
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-slate-300 font-medium">${t.label}</span>
+                        <span class="font-bold text-white">${odds[i]}%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-cyber-bg rounded-full overflow-hidden border border-cyber-border/50">
+                        <div class="${t.color} h-full rounded-full transition-all duration-300" style="width: ${odds[i]}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ============================================================
+        // 6. TAB 4: COMMANDER TIER LIST
+        // ============================================================
+        function renderCommanders() {
+            const q = document.getElementById('commander-search').value.toLowerCase();
+            const role = document.getElementById('commander-role-filter').value;
+            const grid = document.getElementById('commanders-grid');
+
+            const filtered = commandersData.filter(c => {
+                const matchName = c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q);
+                const matchRole = role === 'Semua' || c.role === role;
+                return matchName && matchRole;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500 text-sm">Commander tidak ditemukan.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(c => {
+                let tierBadge = 'bg-cyber-gold text-slate-950';
+                if (c.tier === 'S') tierBadge = 'bg-cyber-purple text-white';
+                if (c.tier === 'A') tierBadge = 'bg-sky-500 text-white';
+
+                return `
+                    <div class="glass-card rounded-2xl p-5 border border-cyber-border hover:border-cyber-purple/50 transition space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-sm ${tierBadge}">
+                                    ${c.tier}
+                                </span>
+                                <div>
+                                    <h3 class="font-bold text-base text-white">${c.name}</h3>
+                                    <span class="text-[11px] text-cyber-cyan font-medium">${c.role}</span>
+                                </div>
+                            </div>
+                            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-cyber-bg border border-cyber-border text-slate-300">
+                                ${c.skill}
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">${c.desc}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // INIT APP ON LOAD
+        // ============================================================
+        window.onload = function () {
+            renderOpponents();
+            renderHistory();
+            renderCombos('Semua');
+            calculateEconomy();
+            renderCommanders();
+        };
+    </script>
+</body>
+</html>
